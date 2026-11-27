@@ -1,1 +1,2 @@
-pod 'AppsFlyerFramework', '7.0.2'
+# Kelev Games updated the SDK dependency.
+pod 'AppsFlyerFramework', '7.0.4'

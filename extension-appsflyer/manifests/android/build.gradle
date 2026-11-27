@@ -1,8 +1,9 @@
+// Kelev Games updated the SDK dependency.
 repositories {
     mavenCentral()
 }
 dependencies {
     // https://dev.appsflyer.com/hc/docs/migrate-android-sdk-to-v7
-    implementation 'com.appsflyer:af-android-sdk:7.0.1'
+    implementation 'com.appsflyer:af-android-sdk:7.0.4'
     implementation 'com.android.installreferrer:installreferrer:2.2'
 }

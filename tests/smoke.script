@@ -48,7 +48,7 @@ end
 function init(self)
     assert(appsflyer, "AppsFlyer module missing")
     local version = appsflyer.get_sdk_version()
-    local expected = sys.get_sys_info().system_name == "iPhone OS" and "7.0.2" or "7.0.1"
+    local expected = "7.0.4"
     assert(version:find(expected, 1, true), "Unexpected SDK version: " .. version)
     print("AF_SMOKE SDK_VERSION", version)
     self.starts = 0
