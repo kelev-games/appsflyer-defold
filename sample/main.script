@@ -1,0 +1,25 @@
+local client = require "appsflyer.client"
+
+function init(self)
+    if not client.is_supported() then
+        print("AppsFlyer sample: mobile SDK unavailable on this platform")
+        return
+    end
+    print("AppsFlyer SDK", appsflyer.get_sdk_version())
+    appsflyer.set_callback(function(self, kind, data)
+        if kind == appsflyer.START_SUCCESS and not self.sample_sent then
+            self.sample_sent = client.log_event("defold_sdk_smoke", { source = "sample" })
+        elseif kind == appsflyer.EVENT_SUCCESS then
+            print("AppsFlyer delivered", data.event_name)
+        elseif data.error then
+            print("AppsFlyer request failed", data.code, data.error)
+        end
+    end)
+    -- Set only in a test build after opting in to send a sample session.
+    local ok, reason = client.set_enabled(sys.get_config_string("sample.measurement", "0") == "1")
+    if not ok then print("AppsFlyer sample", reason) end
+end
+
+function final(self)
+    if client.is_supported() then appsflyer.set_callback(nil) end
+end

@@ -11,3 +11,8 @@ builtins
 .idea
 debug.keystore*
 /tests/credentials.settings
+
+/.dist/
+/dist/
+.env
+*.private.settings
