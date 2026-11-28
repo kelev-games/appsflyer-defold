@@ -172,6 +172,9 @@ void AnonymizeUser(bool enabled)
 void StopSDK(bool stopped)
 {
     OnMainThread(^{
+        // Kelev Games: an already-running SDK must wait for its readiness
+        // listener. Polling readiness here can start the same session twice.
+        if (!stopped && ![AppsFlyerLib shared].isStopped) return;
         if (stopped) g_startRequested = false;
         [AppsFlyerLib shared].isStopped = stopped;
         if (!stopped) g_sessionReady = [[AppsFlyerLib shared] isSessionReady];

@@ -108,6 +108,10 @@ The outgoing session and in-app event should contain customer ID `defold_sdk7_sm
 
 For repeated install-attribution testing, [register the emulator/simulator as a test device](https://support.appsflyer.com/hc/en-us/articles/207031996-Registering-test-devices) using a supported identifier before reinstalling. Ad-campaign attribution, ATT/IDFA, SKAN and purchases need their own physical-device/store tests.
 
+## iOS first-session regression check
+
+Use the registered-app setup above and the default sample collection. In the nonsecret override, set `bootstrap.main_collection` to `/sample/main.collectionc` and `sample.measurement` to `1`. Inject the key after building. On a fresh simulator install, keep the app in the foreground and check for exactly one `AppsFlyer session started`, one `AppsFlyer delivered defold_sdk_smoke`, and zero session-start errors. Terminate the app and repeat after the minimum session interval. Check every callback even after the event succeeds. The original duplicate start produced both a successful event and a session-start error on the same launch.
+
 ## Deep links
 
 For deep-link tests, copy the smoke override to a new directory, change its bootstrap collection to `/tests/deeplink.collectionc`, and set `uri_scheme = defold-appsflyer-test` under `[appsflyer]`. Pass that file as the single settings override. This selects a dedicated test collection and registers the `defold-appsflyer-test` URI scheme on both platforms. Inject credentials locally and sign/install as above. Keep logs private; no test-results file is needed in the repository.

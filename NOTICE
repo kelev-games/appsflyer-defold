@@ -1,5 +1,6 @@
 The extension-appsflyer directory is derived from AGulev/defold-extension-appsflyer,
 revision b9ea86562e29e7a38746b65bb011f77170a95bf5, under the Apache License 2.0.
-Kelev Games updated the Android and iOS dependency declarations for SDK 7.0.4.
+Kelev Games updated the Android and iOS dependency declarations for SDK 7.0.4
+and corrected redundant iOS session starts.
 AppsFlyer's native binaries are resolved by each platform's build system and
 are distributed under AppsFlyer's own terms.

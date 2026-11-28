@@ -6,13 +6,22 @@ function init(self)
         return
     end
     print("AppsFlyer SDK", appsflyer.get_sdk_version())
+    local failure_names = {
+        [appsflyer.START_FAIL] = "session start",
+        [appsflyer.EVENT_FAIL] = "in-app event",
+        [appsflyer.CONVERSION_DATA_FAIL] = "conversion data",
+        [appsflyer.DEEP_LINK_RESULT] = "deep link",
+    }
     appsflyer.set_callback(function(self, kind, data)
-        if kind == appsflyer.START_SUCCESS and not self.sample_sent then
-            self.sample_sent = client.log_event("defold_sdk_smoke", { source = "sample" })
+        if kind == appsflyer.START_SUCCESS then
+            print("AppsFlyer session started")
+            if not self.sample_sent then
+                self.sample_sent = client.log_event("defold_sdk_smoke", { source = "sample" })
+            end
         elseif kind == appsflyer.EVENT_SUCCESS then
             print("AppsFlyer delivered", data.event_name)
         elseif data.error then
-            print("AppsFlyer request failed", data.code, data.error)
+            print("AppsFlyer callback error", failure_names[kind] or kind, data.code, data.error)
         end
     end)
     -- Set only in a test build after opting in to send a sample session.
