@@ -4,14 +4,13 @@ A community library for install attribution, OneLink results, and in-app events 
 
 ## Install
 
-Use Defold 1.14.1 or later. Add `https://github.com/kelev-games/appsflyer-defold/archive/<commit-sha>.zip` to **Project → Dependencies**, substitute the full Git commit you want to use, then select **Fetch Libraries**. To package the library from a checkout:
+Use Defold 1.14.1 or later. In `game.project`, open **Project → Dependencies** and add this URL for version **1.2.0**. Then select **Project → Fetch Libraries**.
 
-```sh
-mkdir -p dist
-git archive --format=zip --prefix=appsflyer-defold/ -o dist/appsflyer-defold.zip HEAD -- game.project appsflyer extension-appsflyer LICENSE NOTICE
+```text
+https://github.com/kelev-games/appsflyer-defold/releases/download/1.2.0/appsflyer-defold.zip
 ```
 
-Serve the ZIP over HTTP, add its URL under **Project → Dependencies**, and select **Fetch Libraries**. Both the Lua module and native bridge are included. For a repeatable build use an immutable URL for each revision. Android requires API 21 or later.
+The ZIP includes the Lua client and native extension. This release uses AppsFlyer SDK 7.0.4 on iOS and Android. Android requires API 21 or later. Choose a new version explicitly when upgrading. [Release notes](https://github.com/kelev-games/appsflyer-defold/releases)
 
 ## Game integration
 
