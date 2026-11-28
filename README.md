@@ -4,7 +4,7 @@ A community library for install attribution, OneLink results, and in-app events 
 
 ## Install
 
-Use Defold 1.14.1 or later. From this checkout, make the library ZIP with:
+Use Defold 1.14.1 or later. Add `https://github.com/kelev-games/appsflyer-defold/archive/<commit-sha>.zip` to **Project → Dependencies**, substitute the full Git commit you want to use, then select **Fetch Libraries**. To package the library from a checkout:
 
 ```sh
 mkdir -p dist
@@ -15,7 +15,7 @@ Serve the ZIP over HTTP, add its URL under **Project → Dependencies**, and sel
 
 ## Game integration
 
-The game supplies its registered AppsFlyer dev key in `appsflyer.key` and its numeric App Store ID in `appsflyer.apple_app_id` on iOS. Supply these through private build settings. The dev key ships in the mobile client. Keep account API tokens on your server. Configured builds initialize the native SDK at startup. The Lua client starts sessions only after your game enables measurement.
+The game supplies its registered AppsFlyer dev key in `appsflyer.key` and its numeric App Store ID in `appsflyer.apple_app_id` on iOS. Keep the dev key out of settings uploaded to Extender. The [device test guide](tests/README.md) shows how to inject it locally into an unsigned bundle before signing. The dev key ships in the mobile client. Keep account API tokens on your server. Configured builds initialize the native SDK at startup. The Lua client starts sessions only after your game enables measurement.
 
 Use a single long-lived Defold script to register the native callback and own the measurement preference. Send preference changes and game events to that script from other Lua states. Restore your saved preference on every launch. The sample starts disabled.
 
@@ -62,6 +62,15 @@ java -jar "$BOB_JAR" --platform arm64-android --architectures arm64-android --ar
 
 For iOS use `arm64-ios` or `arm64_sim-ios` for both platform arguments, omit `--bundle-format apk`, and choose a separate output directory. The default sample prints the native SDK version without requesting a session.
 
-For a delivery test, use your registered test app's package or bundle ID and a private Bob settings override with its AppsFlyer configuration and `[sample]` → `measurement = 1`. Launch on a test device. The sample sends `defold_sdk_smoke` after a successful session and prints the event name on delivery. Verify the install and event in that app's AppsFlyer dashboard.
+For a delivery test, use your registered test app's package or bundle ID and local credential injection as described in the device test guide. Set `[sample]` → `measurement = 1` in the nonsecret sample settings. Launch on a test device. The sample sends `defold_sdk_smoke` after a successful session and prints the event name on delivery. Verify the install and event in that app's AppsFlyer dashboard.
 
-Verified with Defold 1.14.1 (engine revision `ee283d4dad9fa451dd6399d83602e1dc25133681`), Temurin 25.0.4.1+1 and Lua 5.1.5. The Android arm64 APK, iOS arm64 device bundle and arm64 simulator bundle built successfully. The credential-free sample launched on a Pixel 8 and an iPhone 17 Pro simulator. Live install attribution, OneLink resolution and AppsFlyer event delivery still require a configured test app.
+## Verification
+
+| Check | Result |
+| --- | --- |
+| Build and install | Defold 1.14.1 built Android arm64, iOS arm64 device and simulator bundles, and HTML5. A separate project imported the packaged library. |
+| Lua contract | Lua 5.1.5 tests passed for enabling, disabling, repeat calls, missing configuration and unsupported platforms. |
+| Native input validation | A Pixel 8 and an iPhone 17 Pro simulator reported SDK 7.0.4 and passed the bridge's input-validation and missing-key smoke checks. |
+| Registered-app delivery | An Android arm64 emulator and an iPhone 17 Pro simulator received native success callbacks for a session and the named `defold_sdk_smoke` event. The iOS run also emitted a request error (code 10) before success on relaunch. Its cause is unverified. |
+
+These checks used Temurin 25.0.4.1+1 and Bob revision `ee283d4dad9fa451dd6399d83602e1dc25133681`. Dashboard ingestion, campaign attribution, OneLink and deferred deep links, ATT/IDFA and SKAN remain unverified for this fork. The [native API manual](docs/index.md) documents supported calls and limitations, including flat event parameters and the absence of receipt validation and dedicated ad-revenue reporting.

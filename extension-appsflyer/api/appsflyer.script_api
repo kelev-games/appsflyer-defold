@@ -5,7 +5,7 @@
     signals, customer IDs, deep links and in-app events on Android and iOS. The module is available only on these
     platforms. Configure appsflyer.key in game.project and, on iOS, the numeric appsflyer.apple_app_id
     without the id prefix. The SDK initializes during app startup; Lua controls when session delivery
-    starts. Requires Defold 1.14.0 with iOS scene-delegate support.
+    starts. This fork requires Defold 1.14.1 with iOS scene-delegate support.
   members:
     - name: start_sdk
       type: function

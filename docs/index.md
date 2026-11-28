@@ -7,15 +7,11 @@ brief: This manual covers AppsFlyer attribution, events, customer IDs, deep link
 
 [AppsFlyer](https://www.appsflyer.com/) native extension for [Defold](https://defold.com/), supporting install attribution, deep links, customer IDs, and in-app events on Android and iOS.
 
-Uses **Android SDK 7.0.1** and **iOS SDK 7.0.2**. See the [editor API reference](../extension-appsflyer/api/appsflyer.script_api), [SDK 7 migration and Lua API audit](sdk7-upgrade.md) and [simulator testing instructions](../tests/README.md).
+Uses **AppsFlyer SDK 7.0.4** on Android and iOS. See the [editor API reference](../extension-appsflyer/api/appsflyer.script_api), [SDK 7 migration and Lua API audit](sdk7-upgrade.md) and [simulator testing instructions](../tests/README.md).
 
 ## Setup
 
-Add a [Defold library dependency](https://defold.com/manuals/libraries/) using a ZIP URL from this repository's [releases](https://github.com/AGulev/defold-extension-appsflyer/releases), or the development branch:
-
-```text
-https://github.com/AGulev/defold-extension-appsflyer/archive/master.zip
-```
+Follow the [fork installation instructions](../README.md#install).
 
 Add these settings to `game.project`:
 
@@ -34,7 +30,7 @@ is_debug = 0
 
 The Android package must match the app registered in AppsFlyer. Android requires minimum SDK 21. AppsFlyer itself requires iOS 12+, while the effective minimum also depends on Defold (Defold 1.14.0 targets iOS 15+).
 
-Requires **Defold 1.14.0 or later** with the iOS scene-delegate API introduced in [Defold PR #13256](https://github.com/defold/defold/pull/13256). While that change is on a development branch, use Bob from that branch and `https://build-stage.defold.com`. Bob requires Java 25. Gradle and CocoaPods resolve the native dependencies. Google Play Install Referrer is included explicitly. The Android AAR supplies its own assets, backup rules and `AD_ID` permission; the iOS pod supplies its privacy manifest. See [AppsFlyer's installation guide](https://dev.appsflyer.com/hc/docs/install-android-sdk-7) when merging custom backup rules or configuring additional stores.
+This fork requires Defold 1.14.1 or later. Use Java 25 with Bob 1.14.1. Gradle and CocoaPods resolve the native dependencies. Google Play Install Referrer is included explicitly. The Android AAR supplies its own assets, backup rules and `AD_ID` permission; the iOS pod supplies its privacy manifest. See [AppsFlyer's installation guide](https://dev.appsflyer.com/hc/docs/install-android-sdk-7) when merging custom backup rules or configuring additional stores.
 
 ## Initialize and start
 
@@ -142,7 +138,7 @@ This registers URLs such as `mygame://open?deep_link_value=level&deep_link_sub1=
 
 On iOS, a scene observer is registered before application launch. Cold-start connection URLs/user activities are buffered until SDK initialization; later scene URL and user-activity callbacks are forwarded directly. Keep Defold's default scene manifest and `DefoldSceneDelegate` when customizing `Info.plist`. The extension observes scenes without replacing Defold's window or scene delegate.
 
-Android SDK 7.0.1 currently resolves links on cold launch and when the app returns from the background. A new intent delivered while the app remains in the foreground may not produce a UDL callback.
+Upstream testing with Android SDK 7.0.1 resolved links on cold launch and when the app returns from the background. Foreground intent delivery remains unverified with 7.0.4.
 
 URI schemes alone do not configure Universal Links, Android App Links or deferred attribution. For those, configure your AppsFlyer OneLink template, iOS Associated Domains/signing and Android verified HTTPS intent filters for your own app/domain. Follow AppsFlyer's [iOS UDL](https://dev.appsflyer.com/hc/docs/dl_ios_unified_deep_linking) and [Android UDL](https://dev.appsflyer.com/hc/docs/dl_android_unified_deep_linking) guides. Custom OneLink domains, link generation and push deep-link configuration are not exposed by the Lua API.
 
@@ -198,4 +194,4 @@ The extension exposes 14 functions and seven callback constants. UDL results are
 
 ## Issues and suggestions
 
-Please [open an issue](https://github.com/AGulev/defold-extension-appsflyer/issues) with the Defold version, platform, native SDK version, and sanitized reproduction details.
+Please [open an issue](https://github.com/kelev-games/appsflyer-defold/issues) with the Defold version, platform, native SDK version, and sanitized reproduction details.

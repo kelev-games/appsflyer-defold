@@ -4,14 +4,16 @@ The smoke collection exercises the actual Lua/C++/Java or Objective-C bridge and
 
 ## Preparation
 
-Install Java 25, Defold 1.14.0 Bob with the scene-delegate API from [Defold PR #13256](https://github.com/defold/defold/pull/13256), and the Android SDK and/or Xcode. Native extension builds use Extender and upload source code. Keep `appsflyer.key` blank in the project and build inputs; `inject_credentials.py` inserts it into the completed bundle locally.
+Install Java 25, Defold 1.14.1 Bob, and the Android SDK and/or Xcode. Native extension builds use Extender and upload source code. Keep `appsflyer.key` blank in the project and build inputs; `inject_credentials.py` inserts it into the completed bundle locally.
 
 1. Register an Android pending/unpublished app whose ID matches your test package.
 2. Register an iOS debug app using AppsFlyer's [debug-app instructions](https://dev.appsflyer.com/hc/docs/testing-ios#creating-an-ios-debug-app). The fake numeric ID must have nine digits and begin with `1111`. The dashboard displays an `id` prefix; the SDK setting omits it.
 3. Copy `credentials.settings.example` outside the repository, set the platform's Dev Key and numeric iOS ID, and restrict the file to your user (`chmod 600`). Do not pass this file to Extender.
-4. Put only nonsecret identifiers in a separate `app.settings` file:
+4. Create a single nonsecret override at `/tmp/af-test/settings/smoke.settings` in a dedicated directory outside the checkout:
 
 ```ini
+[bootstrap]
+main_collection = /tests/smoke.collectionc
 [android]
 package = YOUR_REGISTERED_TEST_PACKAGE
 [ios]
@@ -20,16 +22,7 @@ bundle_identifier = YOUR_TEST_BUNDLE_ID
 apple_app_id = YOUR_NUMERIC_IOS_TEST_ID
 ```
 
-The shared GitHub workflow pins the PR's Bob at commit `97c0cda31740591125d4347d916f68a87030d367`. Download that Bob for the commands below and check `java -jar /path/to/bob.jar --version`:
-
-```sh
-curl -fL -o /tmp/bob-scene.jar \
-  https://d.defold.com/archive/dev/97c0cda31740591125d4347d916f68a87030d367/bob/bob.jar
-```
-
-Development archives expire; once the scene change reaches alpha/release, switch the workflow and local builds to that published version.
-
-Run the following from the project directory. Replace `/tmp/af-test`, the Bob path, package IDs and device IDs with your own. Use separate project copies/output directories for concurrent platform builds. Paths in `--settings` are resolved against Bob's working directory.
+Use the stable Bob JAR pinned in [CI](../.github/workflows/bob.yml). Run these commands from the checkout. Give each concurrent build a separate checkout and output directory. Bob mounts each settings file's parent directory. Keep credentials, logs and bundles outside that directory. Set SDK debug logging only when diagnosing locally.
 
 ## Android
 
@@ -37,8 +30,7 @@ Run the following from the project directory. Replace `/tmp/af-test`, the Bob pa
 java -jar /path/to/bob.jar \
   --platform arm64-android --architectures arm64-android \
   --variant debug --archive --bundle-format apk \
-  --settings tests/smoke.settings --settings /tmp/af-test/app.settings \
-  --build-server https://build-stage.defold.com \
+  --settings /tmp/af-test/settings/smoke.settings \
   --bundle-output /tmp/af-test/android resolve build bundle
 ```
 
@@ -49,7 +41,7 @@ For the live test, insert the Dev Key locally:
 ```sh
 python3 tests/inject_credentials.py \
   --credentials /tmp/af-test/android-credentials.settings \
-  /tmp/af-test/android/Appsflyer/Appsflyer.apk \
+  /tmp/af-test/android/AppsFlyerDefoldSample/AppsFlyerDefoldSample.apk \
   /tmp/af-test/android-unsigned.apk
 
 /path/to/android/build-tools/zipalign -f -p 4 \
@@ -69,18 +61,17 @@ Bob creates the example debug keystore when bundling. For a different project, u
 
 ## iOS simulator
 
-The PR supplies a native Apple Silicon simulator platform, `arm64_sim-ios`. The production device platform is `arm64-ios`; build it separately.
+Bob supports a native Apple Silicon simulator platform, `arm64_sim-ios`. The production device platform is `arm64-ios`; build it separately.
 
 ```sh
 java -jar /path/to/bob.jar \
   --platform arm64_sim-ios --architectures arm64_sim-ios \
   --variant debug --archive \
-  --settings tests/smoke.settings --settings /tmp/af-test/app.settings \
-  --build-server https://build-stage.defold.com \
+  --settings /tmp/af-test/settings/smoke.settings \
   --bundle-output /tmp/af-test/ios resolve build bundle
 
-codesign --force --deep --sign - /tmp/af-test/ios/Appsflyer.app
-xcrun simctl install YOUR_SIMULATOR /tmp/af-test/ios/Appsflyer.app
+codesign --force --deep --sign - "/tmp/af-test/ios/AppsFlyer Defold Sample.app"
+xcrun simctl install YOUR_SIMULATOR "/tmp/af-test/ios/AppsFlyer Defold Sample.app"
 xcrun simctl launch --console YOUR_SIMULATOR YOUR_TEST_BUNDLE_ID
 ```
 
@@ -89,7 +80,7 @@ The unmodified bundle should print `AF_SMOKE MISSING_KEY_PASS`. Insert credentia
 ```sh
 python3 tests/inject_credentials.py \
   --credentials /tmp/af-test/ios-credentials.settings \
-  /tmp/af-test/ios/Appsflyer.app /tmp/af-test/AppsflyerTest.app
+  "/tmp/af-test/ios/AppsFlyer Defold Sample.app" /tmp/af-test/AppsflyerTest.app
 codesign --force --deep --sign - /tmp/af-test/AppsflyerTest.app
 xcrun simctl install YOUR_SIMULATOR /tmp/af-test/AppsflyerTest.app
 xcrun simctl launch --console YOUR_SIMULATOR YOUR_TEST_BUNDLE_ID
@@ -101,7 +92,7 @@ For a device compilation check, build with `--platform arm64-ios --architectures
 
 With valid credentials, keep the app in the foreground for 40 seconds:
 
-- SDK version contains Android `7.0.1` or iOS `7.0.2`.
+- SDK version contains `7.0.4` on both platforms.
 - `INPUT_VALIDATION_PASS` verifies invalid Lua event tables are rejected.
 - `NEW_API_VALIDATION_PASS` verifies consent types/field names, booleans, currency format and partner-array validation.
 - `NEW_API_CONFIG_PASS` exercises consent objects (including omitted fields), TCF/anonymization toggles, partner-filter set/reset, currency and native stopped-state queries. A stopped SDK must not start; clearing its flag alone must not reopen the Lua start gate.
@@ -119,7 +110,7 @@ For repeated install-attribution testing, [register the emulator/simulator as a 
 
 ## Deep links
 
-Use `--settings tests/deeplink.settings` in place of `tests/smoke.settings` in the build commands above. This selects a dedicated test collection and registers the `defold-appsflyer-test` URI scheme on both platforms. Inject credentials locally and sign/install as above. Keep logs private; no test-results file is needed in the repository.
+For deep-link tests, copy the smoke override to a new directory, change its bootstrap collection to `/tests/deeplink.collectionc`, and set `uri_scheme = defold-appsflyer-test` under `[appsflyer]`. Pass that file as the single settings override. This selects a dedicated test collection and registers the `defold-appsflyer-test` URI scheme on both platforms. Inject credentials locally and sign/install as above. Keep logs private; no test-results file is needed in the repository.
 
 Run each scenario with a different `deep_link_sub1` token:
 
@@ -143,7 +134,7 @@ xcrun simctl openurl YOUR_SIMULATOR \
   'defold-appsflyer-test://open?deep_link_value=cold&deep_link_sub1=ios-cold-1'
 ```
 
-The iOS scene paths should cover all four cases. Android SDK 7.0.1 resolves cold and background launches, but currently misses new intents delivered while the app remains in the foreground; include that case to detect when native support changes.
+The iOS scene paths should cover all four cases. Upstream testing on Android SDK 7.0.1 resolved cold and background launches and missed new intents delivered while the app remains in the foreground; include that case to detect when native support changes.
 
 A successful direct link prints `AF_DEEPLINK FOUND_PASS`, the exact destination and test token, and `false` for `is_deferred`. The collection rejects duplicate tokens and malformed callback payloads. It also logs a `defold_deeplink` event; expect `AF_DEEPLINK EVENT_SUCCESS` once session delivery is available. A normal launch may report `NOT_FOUND_PASS`; it must not fabricate a found link. Check logs for Lua assertion errors as well as pass markers. Compare every sent token with the received tokens to detect missing results.
 
