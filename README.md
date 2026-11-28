@@ -74,3 +74,13 @@ For a delivery test, use your registered test app's package or bundle ID and loc
 | Registered-app delivery | An Android arm64 emulator and an iPhone 17 Pro simulator received native success callbacks for a session and the named `defold_sdk_smoke` event. An earlier iOS bridge attempted two session starts on initial enable and received `START_FAIL` code 10. After correcting the redundant resume, fresh install and relaunch each produced one session start and a successful event. A subsequent explicit stop/resume produced one further successful session. |
 
 These checks used Temurin 25.0.4.1+1 and Bob revision `ee283d4dad9fa451dd6399d83602e1dc25133681`. Dashboard ingestion, campaign attribution, OneLink and deferred deep links, ATT/IDFA and SKAN remain unverified for this fork. The [native API manual](docs/index.md) documents supported calls and limitations, including flat event parameters and the absence of receipt validation and dedicated ad-revenue reporting.
+
+## Agent skills
+
+Agents working in this checkout can use the skills listed in [AGENTS.md](AGENTS.md). To use a skill in a game repository, copy its directory from [the skills folder](.agents/skills/) into the game's `.agents/skills/`. In Codex, invoke the skill by name, for example `$integrate-appsflyer-defold`.
+
+| Skill | Use it for |
+| --- | --- |
+| [integrate-appsflyer-defold](.agents/skills/integrate-appsflyer-defold/SKILL.md) | Adding the SDK to a game and connecting consent, callbacks and events |
+| [test-appsflyer-defold](.agents/skills/test-appsflyer-defold/SKILL.md) | Running Lua and mobile smoke tests or investigating delivery |
+| [contribute-appsflyer-defold](.agents/skills/contribute-appsflyer-defold/SKILL.md) | Changing the SDK and preparing a contribution to the fork or upstream |
