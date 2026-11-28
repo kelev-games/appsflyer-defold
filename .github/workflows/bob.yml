@@ -1,11 +1,47 @@
-name: Build with bob
+name: Validate Defold library
 
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
 
 jobs:
+  client:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Test the measurement client with Lua 5.1.5
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://www.lua.org/ftp/lua-5.1.5.tar.gz
+          echo '2640fc56a795f29d28ef15e13c34a47e223960b0240e8cb0a82d9b0738695333  lua-5.1.5.tar.gz' | sha256sum -c -
+          tar -xzf lua-5.1.5.tar.gz
+          make -C lua-5.1.5 generic
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/lua-5.1.5/src/lua" tests/client.lua
+
   build:
-    uses: defold/github-actions-common/.github/workflows/bob.yml@master
-    with:
-      # PR #13256: use this development Bob until the scene API reaches alpha.
-      bob_jar_url: https://d.defold.com/archive/dev/97c0cda31740591125d4347d916f68a87030d367/bob/bob.jar
-      build_server: https://build-stage.defold.com
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: arm64-android, runner: ubuntu-24.04 }
+          - { platform: arm64-ios, runner: macos-15 }
+          - { platform: arm64_sim-ios, runner: macos-15 }
+          - { platform: wasm-web, runner: ubuntu-24.04 }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25.0.4.1+1'
+      - name: Build and bundle with Defold 1.14.1
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o bob.jar https://d.defold.com/archive/ee283d4dad9fa451dd6399d83602e1dc25133681/bob/bob.jar
+          echo 'f47e0d21fee84c3c1f56adfe5feb1c328f83df9e4fe26f2616a5392b9b710b45  bob.jar' | shasum -a 256 -c -
+          cd "$GITHUB_WORKSPACE"
+          java -jar "$RUNNER_TEMP/bob.jar" --platform "$PLATFORM" --architectures "$PLATFORM" --variant debug --archive --bundle-output "$RUNNER_TEMP/bundle" resolve build bundle
